@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Claim System - Structured Output</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a7a8ae 0%, #6d6f6e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #cfcfcf 0%, #c4c4c4 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .form-section {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #7b7c80 0%, #bbadc9 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #b8b9bd;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result {
+            display: none;
+            margin: 30px;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #b8b9bd;
+        }
+        
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .result-card.success {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+        
+        .result-card.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+        
+        .result-card.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .result-value {
+            color: #333;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-approved {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-pending {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .status-returned {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .check-icon { color: #10b981; }
+        .warning-icon { color: #f59e0b; }
+        .error-icon { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Expense Claim System</h1>
+            <p>Powered by Microsoft Agent Framework</p>
+        </div>
+        
+        <div class="form-section">
+            <form id="expenseForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="employeeId">Employee ID:</label>
+                    <input type="number" id="employeeId" name="employeeId" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="receipt">Upload Receipt Image:</label>
+                    <input type="file" id="receipt" name="receipt" accept="image/*" required>
+                </div>
+                
+                <button type="submit" id="submitBtn">Process Expense Claim</button>
+            </form>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing your expense claim...</p>
+            <p style="font-size: 12px; color: #666; margin-top: 8px;">
+                Running validation, fraud detection, and policy checks...
+            </p>
+        </div>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            // Show loading
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            const formData = new FormData();
+            formData.append('employee_id', document.getElementById('employeeId').value);
+            formData.append('receipt', document.getElementById('receipt').files[0]);
+            
+            try {
+                const response = await fetch('/process-expense', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                // Display structured results
+                displayStructuredResults(data);
+                result.style.display = 'block';
+                
+                // Reset form if successful
+                if (data.success) {
+                    document.getElementById('expenseForm').reset();
+                }
+                
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="result-card error">
+                        <h3><span class="error-icon">❌</span> Error</h3>
+                        <p>Failed to process expense claim. Please try again.</p>
+                    </div>
+                `;
+                result.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+        
+        function displayStructuredResults(data) {
+            const result = document.getElementById('result');
+            
+            const statusClass = data.success ? 'success' : 'error';
+            const statusIcon = data.success ? '✅' : '❌';
+            const statusBadge = data.routing.status === 'approved' ? 'status-approved' : 
+                               data.routing.status === 'pending_review' ? 'status-pending' : 'status-returned';
+            
+            result.innerHTML = `
+                <div class="result-card ${statusClass}">
+                    <h3><span>${statusIcon}</span> ${data.message}</h3>
+                </div>
+                
+                <div class="result-card">
+                    <h3>📋 Claim Details</h3>
+                    <div class="result-row">
+                        <span class="result-label">Claim ID:</span>
+                        <span class="result-value">#${data.claim_details.claim_id}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Employee ID:</span>
+                        <span class="result-value">${data.claim_details.employee_id}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Merchant:</span>
+                        <span class="result-value">${data.claim_details.merchant_name}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Date:</span>
+                        <span class="result-value">${data.claim_details.transaction_date}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Amount:</span>
+                        <span class="result-value">${(() => {
+                            const currency = data.claim_details.currency;
+                            if (currency === 'INR') return '₹';
+                            if (currency === 'PKR') return 'Rs ';
+                            return '$';
+                        })()}${data.claim_details.total_amount.toFixed(2)}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Category:</span>
+                        <span class="result-value">${data.claim_details.category}</span>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3><span class="check-icon">✓</span> Validation Checks</h3>
+                    <div class="result-row">
+                        <span class="result-label">Receipt Date:</span>
+                        <span class="result-value">${data.validation.date_valid ? '✓ Valid' : '✗ Invalid'}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">OCR Extraction:</span>
+                        <span class="result-value">${data.validation.ocr_success ? '✓ Success' : '✗ Failed'}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Required Fields:</span>
+                        <span class="result-value">${data.validation.fields_complete ? '✓ Complete' : '✗ Incomplete'}</span>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>🛡️ Policy Compliance</h3>
+                    <div class="result-row">
+                        <span class="result-label">Overall:</span>
+                        <span class="result-value">${data.policy.compliant ? '✓ Compliant' : '✗ Non-Compliant'}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Within Limit:</span>
+                        <span class="result-value">${data.policy.within_limit ? '✓ Yes' : '✗ No'}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Within Budget:</span>
+                        <span class="result-value">${data.policy.within_budget ? '✓ Yes' : '✗ No'}</span>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>🔍 Fraud Detection</h3>
+                    <div class="result-row">
+                        <span class="result-label">Duplicate Check:</span>
+                        <span class="result-value">${data.fraud.is_duplicate ? '⚠️ Duplicate Found' : '✓ No Duplicate'}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Risk Level:</span>
+                        <span class="result-value">${data.fraud.risk_level.toUpperCase()}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Anomalies:</span>
+                        <span class="result-value">${data.fraud.anomaly_count} detected</span>
+                    </div>
+                </div>
+                
+                <div class="result-card ${data.routing.status === 'approved' ? 'success' : data.routing.status === 'pending_review' ? 'warning' : 'error'}">
+                    <h3>⏳ Status & Routing</h3>
+                    <div class="result-row">
+                        <span class="result-label">Status:</span>
+                        <span class="result-value"><span class="status-badge ${statusBadge}">${data.routing.status.replace('_', ' ').toUpperCase()}</span></span>
+                    </div>
+                    ${data.routing.approval_level ? `
+                    <div class="result-row">
+                        <span class="result-label">Required Approver:</span>
+                        <span class="result-value">${data.routing.approval_level}</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">SLA Deadline:</span>
+                        <span class="result-value">${data.routing.sla_hours} hours</span>
+                    </div>
+                    ` : ''}
+                    <div class="result-row">
+                        <span class="result-label">Reason:</span>
+                        <span class="result-value">${data.routing.reason}</span>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>📧 Next Steps</h3>
+                    <p style="color: #666; line-height: 1.6;">${data.next_steps}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
